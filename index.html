@@ -22,8 +22,28 @@
   .btn.big{font-size:1.35rem;padding:20px 36px;min-height:68px}
   .btn:disabled{opacity:.55}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-  label{display:block;font-weight:bold;margin:16px 0 6px}
-  input,textarea,select{width:100%;font-size:1.1rem;font-family:inherit;padding:14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  label{display:block;font-weight:bold;margin:18px 0 6px;font-size:1.15rem}
+  .form-panel{background:var(--line);border:2px solid var(--accent2);border-radius:16px;padding:6px 18px 18px;margin:14px 0}
+  .form-panel label{background:var(--accent);color:#fff;border-radius:8px;padding:6px 12px;margin:16px 0 8px}
+  input,textarea,select{width:100%;font-size:1.15rem;font-family:inherit;padding:14px;border:3px solid var(--accent2);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:4px solid var(--accent);outline-offset:1px}
+  input[type=color]{height:64px;padding:6px;cursor:pointer}
+  input[type=checkbox]{width:32px;height:32px;vertical-align:middle;accent-color:var(--accent)}
+  .checkrow{display:flex;align-items:center;gap:14px;font-weight:bold;font-size:1.15rem;background:#fff;border:3px solid var(--accent2);border-radius:12px;padding:14px;margin:14px 0;cursor:pointer}
+  .btn{transition:transform .08s ease,filter .15s ease}
+  .btn:active{transform:scale(.96);filter:brightness(1.25)}
+  .btn.feedback-done{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;font-size:1.2rem;font-weight:bold;padding:16px 28px;border-radius:999px;z-index:200;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tpl-preview{margin-top:12px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.65);border-radius:12px;padding:12px;text-align:center}
+  .tpl-preview .mini-photo{height:52px;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.35));display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:8px}
+  .tpl-preview .mini-title{font-weight:bold;font-size:1.15rem;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .tpl-preview .mini-cap{font-size:.95rem;opacity:.95}
+  .blank-thumb{width:130px;height:96px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;padding:10px;border:2px dashed #999;overflow:hidden}
+  .color-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.color-row{grid-template-columns:1fr}.blank-thumb{width:100%;height:120px}}
+  #ytBox{position:absolute;right:12px;bottom:12px;width:min(300px,62vw);aspect-ratio:16/9;z-index:5;border:3px solid #fff;border-radius:12px;overflow:hidden;background:#000}
+  #ytBox iframe{width:100%;height:100%;border:0}
   textarea{min-height:84px}
   input[type=range]{padding:6px}
   .muted{color:var(--muted)} .error{background:#fdecec;border:1px solid #f3b8b8;color:#8c1d1d;border-radius:12px;padding:14px;margin:12px 0}
@@ -54,11 +74,42 @@
   .cap.minimal{text-shadow:0 2px 8px #000;padding-bottom:26px}
   .cap.big{top:50%;bottom:auto;transform:translateY(-50%);background:rgba(0,0,0,.45);font-size:clamp(1.8rem,6vw,3rem);font-weight:bold}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-  @keyframes slideIn{from{transform:translateX(6%);opacity:.2}to{transform:translateX(0);opacity:1}}
-  @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12)}}
-  .anim-fade{animation:fadeIn .8s ease both}
-  .anim-slide{animation:slideIn .8s ease both}
-  .anim-zoom{animation:kenburns linear both}
+  @keyframes slideIn{from{transform:translateX(9%);opacity:.15}to{transform:translateX(0);opacity:1}}
+  @keyframes slideInR{from{transform:translateX(-9%);opacity:.15}to{transform:translateX(0);opacity:1}}
+  @keyframes slideInUp{from{transform:translateY(9%);opacity:.15}to{transform:translateY(0);opacity:1}}
+  @keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.14)}}
+  @keyframes zoomIn{from{transform:scale(.82);opacity:.2}to{transform:scale(1);opacity:1}}
+  @keyframes zoomOut{from{transform:scale(1.22);opacity:.2}to{transform:scale(1);opacity:1}}
+  @keyframes flipIn{from{transform:perspective(900px) rotateY(72deg);opacity:.2}to{transform:perspective(900px) rotateY(0);opacity:1}}
+  @keyframes blurIn{from{filter:blur(22px);opacity:.25}to{filter:blur(0);opacity:1}}
+  @keyframes wipeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .anim-fade,.anim-crossfade{animation:fadeIn .9s ease both}
+  .anim-slide{animation:slideIn .85s ease both}
+  .anim-slideright{animation:slideInR .85s ease both}
+  .anim-slideup{animation:slideInUp .85s ease both}
+  .anim-zoom,.anim-kenburns{animation:kenburns linear both}
+  .anim-zoomin{animation:zoomIn .9s ease both}
+  .anim-zoomout{animation:zoomOut .9s ease both}
+  .anim-flip{animation:flipIn .95s ease both}
+  .anim-blur{animation:blurIn 1s ease both}
+  .anim-wipe{animation:wipeIn 1s ease both}
+  /* Photo effects (Photopia-style motion during the slide) */
+  @keyframes fxFlyLeft{0%{transform:translateX(-14%) scale(.94) rotate(-2deg);opacity:.3}18%{transform:translateX(0) scale(1) rotate(0);opacity:1}100%{transform:scale(1.05)}}
+  @keyframes fxFlyRight{0%{transform:translateX(14%) scale(.94) rotate(2deg);opacity:.3}18%{transform:translateX(0) scale(1) rotate(0);opacity:1}100%{transform:scale(1.05)}}
+  @keyframes fxFlyUp{0%{transform:translateY(16%) scale(.94);opacity:.3}18%{transform:translateY(0) scale(1);opacity:1}100%{transform:scale(1.05)}}
+  @keyframes fxZoomSettle{0%{transform:scale(1.28)}35%{transform:scale(1)}100%{transform:scale(1.07)}}
+  @keyframes fxPan{0%{transform:scale(1.16) translateX(-3.5%)}100%{transform:scale(1.16) translateX(3.5%)}}
+  @keyframes fxRotate{0%{transform:rotate(-4deg) scale(1.1);opacity:.4}25%{transform:rotate(0) scale(1);opacity:1}100%{transform:scale(1.05)}}
+  @keyframes fxBounce{0%{transform:translateY(9%) scale(.96);opacity:.4}22%{transform:translateY(-1.6%) scale(1.01);opacity:1}38%{transform:translateY(.7%)}55%,100%{transform:translateY(0) scale(1.04)}}
+  @keyframes fxFloat{0%{transform:translateY(1.6%) scale(1.04)}50%{transform:translateY(-1.6%) scale(1.07)}100%{transform:translateY(1.6%) scale(1.04)}}
+  .fx-flyleft{animation:fxFlyLeft ease both}
+  .fx-flyright{animation:fxFlyRight ease both}
+  .fx-flyup{animation:fxFlyUp ease both}
+  .fx-zoomsettle{animation:fxZoomSettle ease both}
+  .fx-pan{animation:fxPan linear both}
+  .fx-rotatesettle{animation:fxRotate ease both}
+  .fx-bounce{animation:fxBounce ease both}
+  .fx-float{animation:fxFloat ease-in-out both}
   #progressWrap{height:10px;background:#333}
   #progressBar{height:100%;width:0;background:var(--accent2)}
   #controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px;background:#111}
@@ -71,6 +122,7 @@
 <body>
 <div class="wrap" id="app"><p class="muted">Loading Slideshow Creator…</p></div>
 <div id="playerRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 var TEMPLATES = [
@@ -93,8 +145,73 @@ var MUSIC_OPTIONS = [
   {id:'cheerful', name:'☀️ Cheerful & Bright (built in)'},
   {id:'calm', name:'🌊 Calm & Peaceful (built in)'},
   {id:'holiday', name:'🔔 Holiday Bells (built in)'},
+  {id:'upbeat', name:'🎉 Upbeat Party (built in)'},
+  {id:'peaceful', name:'🕊️ Peaceful / Worship (built in)'},
+  {id:'jazzy', name:'🎷 Jazzy & Smooth (built in)'},
+  {id:'country', name:'🤠 Country Pickin\' (built in)'},
+  {id:'cinematic', name:'🎬 Cinematic / Grand (built in)'},
+  {id:'kids', name:'🧸 Kids & Fun (built in)'},
+  {id:'romantic', name:'💕 Romantic (built in)'},
+  {id:'youtube', name:'▶️ YouTube video link (plays in a small window)'},
   {id:'upload', name:'🎵 My own music file (upload MP3/M4A)'}
 ];
+var TRANSITION_OPTIONS = [
+  ['random','🎲 Random — a different one each slide'],
+  ['fade','🌅 Fade'],['crossfade','🌇 Crossfade (slow blend)'],
+  ['slide','➡️ Slide in from right'],['slideright','⬅️ Slide in from left'],
+  ['slideup','⬆️ Slide up'],['zoomin','🔍 Zoom in'],['zoomout','🔭 Zoom out'],
+  ['kenburns','🎥 Slow zoom drift (Ken Burns)'],['flip','🔄 Flip'],
+  ['blur','💨 Blur to sharp'],['wipe','🎞️ Wipe']
+];
+var EFFECT_OPTIONS = [
+  ['none','🚫 No photo effect'],
+  ['random','🎲 Random effect each slide'],
+  ['flyleft','🛫 Fly in from left'],['flyright','🛬 Fly in from right'],
+  ['flyup','🎈 Float up into place'],['zoomsettle','🎯 Zoom & settle'],
+  ['pan','↔️ Slow pan across'],['rotatesettle','🌀 Tilt & settle'],
+  ['bounce','🏀 Gentle bounce in'],['float','☁️ Slow float']
+];
+var COLOR_PRESETS = [
+  ['','🎨 Template colors (default)'],['#000000|#ffffff','⬛ Black background, white words'],
+  ['#ffffff|#222222','⬜ White background, black words'],
+  ['#1d3557|#ffffff','🟦 Navy background, white words'],
+  ['#5b1f1f|#ffe8c9','🟥 Deep red, cream words'],
+  ['#1e4620|#ffffff','🟩 Forest green, white words'],
+  ['#fff3d6|#5a3a1a','🟨 Warm cream, brown words'],
+  ['#3b2a5d|#ffffff','🟪 Purple background, white words']
+];
+function pickRandom(list){ return list[Math.floor(Math.random()*list.length)]; }
+function resolveTransition(t){
+  if(t==='random') return pickRandom(['fade','crossfade','slide','slideright','slideup','zoomin','zoomout','kenburns','flip','blur','wipe']);
+  return t || 'fade';
+}
+function resolveEffect(e){
+  if(e==='random') return pickRandom(['flyleft','flyright','flyup','zoomsettle','pan','rotatesettle','bounce','float']);
+  return e || 'none';
+}
+/* Button feedback + toast (John asked for visible confirmation on clicks) */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function buttonFeedback(btn, doneText){
+  if(!btn) return;
+  if(!btn.dataset.origText) btn.dataset.origText = btn.textContent;
+  btn.textContent = doneText; btn.classList.add('feedback-done');
+  setTimeout(function(){
+    btn.textContent = btn.dataset.origText;
+    btn.classList.remove('feedback-done');
+  }, 2600);
+}
+function youtubeIdFrom(v){
+  v = String(v||'').trim(); if(!v) return '';
+  var m = v.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : '';
+}
 function templateById(id){ for(var i=0;i<TEMPLATES.length;i++) if(TEMPLATES[i].id===id) return TEMPLATES[i]; return TEMPLATES[0]; }
 
 var params = new URLSearchParams(location.search);
@@ -150,7 +267,21 @@ var Music = {
     calm:    {stepDur:2.4,  wave:'sine',     kind:'pad',  gain:0.10,
       chords:[[261.63,329.63,493.88],[220.00,329.63,440.00],[174.61,261.63,440.00],[196.00,293.66,493.88]]},
     holiday: {stepDur:0.42, wave:'sine',     kind:'bell', gain:0.14,
-      chords:[[523.25,659.25,783.99],[440.00,523.25,659.25],[349.23,440.00,523.25],[392.00,493.88,587.33]]}
+      chords:[[523.25,659.25,783.99],[440.00,523.25,659.25],[349.23,440.00,523.25],[392.00,493.88,587.33]]},
+    upbeat:  {stepDur:0.26, wave:'square',   kind:'arp',  gain:0.045,
+      chords:[[293.66,369.99,440.00],[246.94,293.66,369.99],[220.00,277.18,329.63],[196.00,246.94,293.66]]},
+    peaceful:{stepDur:2.8,  wave:'sine',     kind:'pad',  gain:0.11,
+      chords:[[261.63,392.00,523.25],[220.00,329.63,523.25],[174.61,349.23,440.00],[196.00,392.00,493.88]]},
+    jazzy:   {stepDur:0.48, wave:'triangle', kind:'arp',  gain:0.12,
+      chords:[[261.63,329.63,466.16],[220.00,261.63,392.00],[293.66,349.23,440.00],[196.00,246.94,349.23]]},
+    country: {stepDur:0.36, wave:'triangle', kind:'arp',  gain:0.13,
+      chords:[[196.00,246.94,293.66],[261.63,329.63,392.00],[146.83,220.00,293.66],[164.81,246.94,329.63]]},
+    cinematic:{stepDur:3.2, wave:'sawtooth', kind:'pad',  gain:0.045,
+      chords:[[130.81,196.00,261.63],[110.00,164.81,220.00],[87.31,174.61,261.63],[98.00,196.00,246.94]]},
+    kids:    {stepDur:0.30, wave:'square',   kind:'bell', gain:0.06,
+      chords:[[523.25,659.25,783.99],[587.33,739.99,880.00],[659.25,783.99,987.77],[587.33,739.99,783.99]]},
+    romantic:{stepDur:0.62, wave:'triangle', kind:'arp',  gain:0.13,
+      chords:[[220.00,261.63,329.63],[174.61,220.00,349.23],[196.00,246.94,392.00],[164.81,246.94,329.63]]}
   },
   ensureCtx:function(){
     if(!this.ctx){
@@ -211,16 +342,49 @@ var Music = {
   start:function(show, extraDest){
     var vol = (show.volume==null?0.7:show.volume);
     if(show.musicMode === 'upload' && show.musicUrl) return this.startUpload(show.musicUrl, vol);
+    if(show.musicMode === 'youtube' && show.youtubeId && !extraDest)
+      return this.startYoutube(show.youtubeId, vol);
     if(this.patterns[show.musicMode]) return this.startBuiltin(show.musicMode, vol, extraDest);
     this.stop(); return false;
+  },
+  /* YouTube: the video must stay visible (YouTube's rules), so it plays in a
+     small window on the stage. Started from the viewer's Play tap, which
+     usually lets sound start; some phones still require tapping the video. */
+  startYoutube:function(videoId, volume){
+    this.stop();
+    this.mode = 'youtube';
+    var host = document.getElementById('stage') || document.getElementById('ytPreviewHost');
+    if(!host) return false;
+    var box = document.createElement('div');
+    box.id = 'ytBox';
+    box.innerHTML = '<iframe id="ytFrame" title="YouTube music" ' +
+      'src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) +
+      '?autoplay=1&rel=0&playsinline=1&enablejsapi=1" ' +
+      'allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    host.appendChild(box);
+    var self = this;
+    setTimeout(function(){ self.ytCommand('setVolume', [Math.round(volume*100)]); }, 1200);
+    return true;
+  },
+  ytCommand:function(func, args){
+    var f = document.getElementById('ytFrame');
+    if(f && f.contentWindow)
+      f.contentWindow.postMessage(JSON.stringify({event:'command', func:func, args:args||[]}), '*');
   },
   setVolume:function(v){
     if(this.gain) this.gain.gain.value = v;
     if(this.audioEl) this.audioEl.volume = v;
+    if(this.mode === 'youtube'){
+      if(v === 0) this.ytCommand('mute');
+      else { this.ytCommand('unMute'); this.ytCommand('setVolume', [Math.round(v*100)]); }
+    }
   },
   stop:function(){
     if(this.timer){ clearInterval(this.timer); this.timer = null; }
     if(this.audioEl){ try{ this.audioEl.pause(); }catch(e){} this.audioEl = null; }
+    if(this.mode === 'youtube') this.ytCommand('stopVideo');
+    var box = document.getElementById('ytBox');
+    if(box) box.remove();
     this.extraDest = null; this.mode = 'none';
   }
 };
@@ -241,8 +405,13 @@ function screenConnect(){
 function templatePickHtml(selectedId, prefix){
   return '<div class="pick">' + TEMPLATES.map(function(t){
     return '<button type="button" data-tpl="' + t.id + '" class="' + (t.id===selectedId?'on':'') +
-      '" style="background:' + t.css + '"><b>' + t.icon + ' ' + esc(t.name) + '</b>' +
-      esc(t.titleText) + '</button>';
+      '" style="background:' + t.css + '" aria-label="Preview and choose ' + esc(t.name) + ' template">' +
+      '<b>' + t.icon + ' ' + esc(t.name) + '</b>' +
+      '<span class="tpl-preview"><span class="mini-photo">' + t.icon + '</span>' +
+      '<span class="mini-title">' + esc(t.titleText) + '</span><br>' +
+      '<span class="mini-cap">Your photo here · caption along the bottom</span></span>' +
+      (t.id===selectedId ? '<br><b>✓ Chosen</b>' : '<br>Tap to preview &amp; choose') +
+      '</button>';
   }).join('') + '</div>';
 }
 function wireTemplatePick(onPick){
@@ -257,19 +426,20 @@ function screenHome(){
     '<div class="hero"><h1>🎞️ Slideshow Creator</h1>' +
     '<p>Turn your photos into a slideshow with music — then share one link.</p></div>' +
     '<div class="card"><h2>✨ Start my own slideshow</h2>' +
-    '<p class="muted">Pick a template to start from. You can change everything as you go.</p>' +
+    '<p class="muted">Pick a template to start from — each card previews how it will look. You can change everything as you go.</p>' +
     templatePickHtml(state.createTemplate) +
+    '<div class="form-panel">' +
     '<label for="ctitle">Slideshow title</label>' +
     '<input id="ctitle" placeholder="e.g. Mom &amp; Dad — 50 Years">' +
     '<label for="coccasion">Occasion (optional)</label>' +
     '<input id="coccasion" placeholder="e.g. Anniversary, Christmas 2026, Thank-you gift">' +
     '<label for="cpin">Owner PIN (at least 4 characters — only you can edit with this)</label>' +
     '<input id="cpin" type="password" autocomplete="new-password" placeholder="Choose a PIN you will remember">' +
-    '<div id="cerr"></div>' +
+    '</div><div id="cerr"></div>' +
     '<p><button class="btn big" id="create">Create my slideshow →</button></p></div>' +
     '<div class="card"><h2>👀 Watch a slideshow</h2>' +
-    '<label for="ocode">Show code (6 characters, from the link you were sent)</label>' +
-    '<input id="ocode" style="text-transform:uppercase" placeholder="e.g. ABC234">' +
+    '<div class="form-panel"><label for="ocode">Show code (6 characters, from the link you were sent)</label>' +
+    '<input id="ocode" style="text-transform:uppercase" placeholder="e.g. ABC234"></div>' +
     '<p><button class="btn secondary" id="open">Open slideshow</button></p></div>';
   wireTemplatePick(function(id){ state.createTemplate = id; screenHomeKeep(); });
   document.getElementById('create').onclick = function(){
@@ -319,17 +489,18 @@ function loadShow(){
 function screenShowHome(){
   Music.stop();
   var s = state.show, t = templateById(s.template);
-  var cover = state.slides.length && state.slides[0].photoUrl
-    ? '<img src="' + esc(state.slides[0].photoUrl) + '" alt="" style="width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin-bottom:16px">' : '';
+  var firstPhoto = state.slides.filter(function(x){ return x.slideType!=='text' && x.photoUrl; })[0];
+  var cover = firstPhoto
+    ? '<img src="' + esc(firstPhoto.photoUrl) + '" alt="" style="width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin-bottom:16px">' : '';
   app.innerHTML =
     '<div class="hero" style="background:' + t.css + '">' + cover +
     '<h1>' + esc(s.titleText || s.title) + '</h1>' +
     (s.occasion ? '<p>' + esc(s.occasion) + '</p>' : '') +
-    '<p>' + state.slides.length + ' photo' + (state.slides.length===1?'':'s') + '</p></div>' +
+    '<p>' + state.slides.length + ' slide' + (state.slides.length===1?'':'s') + '</p></div>' +
     '<div class="card" style="text-align:center">' +
     (state.slides.length
       ? '<p><button class="btn big" id="play">▶️ Play slideshow</button></p>'
-      : '<p class="muted">No photos yet — the owner is still adding them.</p>') +
+      : '<p class="muted">No slides yet — the owner is still adding them.</p>') +
     '<p><button class="btn secondary" id="shareBtn">💌 Share this slideshow</button>' +
     '<button class="btn secondary" id="editBtn">✏️ Edit (owner PIN)</button></p>' +
     '<div id="pinBox" class="hidden" style="text-align:left">' +
@@ -340,7 +511,7 @@ function screenShowHome(){
     '<p><button class="btn" id="makeOwn">✨ Make your own slideshow</button></p></div>';
   var play = document.getElementById('play');
   if(play) play.onclick = function(){ Player.start(state.show, state.slides); };
-  document.getElementById('shareBtn').onclick = function(){ shareThis(); };
+  document.getElementById('shareBtn').onclick = function(){ shareThis(this); };
   document.getElementById('makeOwn').onclick = function(){ showCode=''; state.show=null; screenHome(); };
   document.getElementById('editBtn').onclick = function(){
     if(state.pin){
@@ -362,12 +533,17 @@ function screenShowHome(){
   };
 }
 
-function shareThis(){
+function shareThis(btn){
   var link = shareLink(), title = state.show ? state.show.title : 'Slideshow';
   if(navigator.share){
-    navigator.share({title:title, text:'Watch my slideshow: ' + title, url:link}).catch(function(){});
+    navigator.share({title:title, text:'Watch my slideshow: ' + title, url:link})
+      .then(function(){ toast('Shared ✓'); buttonFeedback(btn, 'Shared ✓'); })
+      .catch(function(){});
   } else if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(link).then(function(){ alert('Link copied! Paste it into a text or email.'); });
+    navigator.clipboard.writeText(link).then(function(){
+      toast('Link Copied ✓ Paste it into a text or email.');
+      buttonFeedback(btn, 'Link Copied ✓');
+    });
   } else {
     prompt('Copy this link:', link);
   }
@@ -417,8 +593,22 @@ function collectDraft(){
   if((v=get('d-music'))!==null) d.musicMode = v;
   if((v=get('d-volume'))!==null) d.volume = Number(v)/100;
   if((v=get('d-transition'))!==null) d.transition = v;
+  if((v=get('d-effect'))!==null) d.effect = v;
   if((v=get('d-seconds'))!==null) d.secondsPerSlide = Number(v);
   if((v=get('d-captionStyle'))!==null) d.captionStyle = v;
+  if((v=get('d-youtube'))!==null) d.youtubeId = youtubeIdFrom(v);
+  var stopEl = document.getElementById('d-stopMusic');
+  if(stopEl) d.stopMusicAtEnd = stopEl.checked;
+  var preset = get('d-colorPreset');
+  if(preset !== null){
+    if(preset === 'custom'){
+      d.bgColor = get('d-bgColor') || '';
+      d.textColor = get('d-textColor') || '';
+    } else if(preset){
+      var parts = preset.split('|');
+      d.bgColor = parts[0]; d.textColor = parts[1];
+    } else { d.bgColor = ''; d.textColor = ''; }
+  }
 }
 function saveDraft(statusId){
   collectDraft();
@@ -428,8 +618,11 @@ function saveDraft(statusId){
   return api({action:'updateShow', showCode:showCode, pin:state.pin,
     title:d.title, occasion:d.occasion, template:d.template, theme:d.theme,
     titleText:d.titleText, endText:d.endText, transition:d.transition,
+    effect:d.effect||'none', bgColor:d.bgColor||'', textColor:d.textColor||'',
     secondsPerSlide:d.secondsPerSlide, captionStyle:d.captionStyle,
     musicMode:d.musicMode, musicFileId:d.musicFileId||'', musicName:d.musicName||'',
+    youtubeUrl:d.youtubeId||'',
+    stopMusicAtEnd:(d.stopMusicAtEnd!==false),
     volume:d.volume
   }).then(function(){
     state.show = JSON.parse(JSON.stringify(d));
@@ -437,6 +630,7 @@ function saveDraft(statusId){
       ? 'https://drive.google.com/uc?export=download&id=' + d.musicFileId : '';
     applyTheme(d.theme);
     if(el) el.innerHTML = '<div class="ok">Saved ✓</div>';
+    toast('Saved ✓');
   }).catch(function(e){
     if(el) el.innerHTML = '<div class="error">' + esc(e.message) + '</div>';
     throw e;
@@ -456,7 +650,9 @@ function wireNext(){
 
 function stepTitleHtml(d){
   return '<div class="card"><h2>Step 1 — Title &amp; template</h2>' +
-    '<label>Template / colors</label>' + templatePickHtml(d.template) +
+    '<p class="muted">Each template card previews the look — tap one to choose it.</p>' +
+    templatePickHtml(d.template) +
+    '<div class="form-panel">' +
     '<label for="d-title">Slideshow title (for you and the share message)</label>' +
     '<input id="d-title" value="' + esc(d.title) + '">' +
     '<label for="d-occasion">Occasion (optional, shown under the title)</label>' +
@@ -465,7 +661,7 @@ function stepTitleHtml(d){
     '<input id="d-titleText" value="' + esc(d.titleText||'') + '">' +
     '<label for="d-endText">Ending card words (last thing viewers see)</label>' +
     '<input id="d-endText" value="' + esc(d.endText||'') + '">' +
-    '<div id="saveStatus"></div>' +
+    '</div><div id="saveStatus"></div>' +
     '<p><button class="btn secondary" id="save1">💾 Save</button></p>' +
     nextBtn(2,'Next: add pictures →') + '</div>';
 }
@@ -476,18 +672,36 @@ function wireStepTitle(){
     state.draft.template = id; state.draft.theme = id;
     applyTheme(id); screenWizard(1);
   });
-  document.getElementById('save1').onclick = function(){ saveDraft('saveStatus').catch(function(){}); };
+  document.getElementById('save1').onclick = function(){ var b=this; b.textContent='Saving…'; saveDraft('saveStatus').then(function(){ buttonFeedback(b,'Saved ✓'); }).catch(function(){ b.textContent='💾 Save'; }); };
   wireNext();
 }
 
+function colorPresetOptions(current){
+  var cur = (current && current.bgColor) ? current.bgColor + '|' + (current.textColor||'') : '';
+  var known = COLOR_PRESETS.some(function(o){ return o[0]===cur; });
+  var opts = COLOR_PRESETS.map(function(o){
+    return '<option value="' + o[0] + '"' + (cur===o[0]?' selected':'') + '>' + o[1] + '</option>';
+  }).join('');
+  if(cur && !known) opts += '<option value="' + esc(cur) + '" selected>🎨 Custom colors (' + esc(cur) + ')</option>';
+  return opts;
+}
 function stepPicturesHtml(){
   var rows = state.slides.map(function(s,i){
-    return '<div class="slide-row"><img src="' + esc(s.photoUrl) + '" alt="">' +
-      '<div class="grow"><b>Photo ' + (i+1) + ' of ' + state.slides.length + '</b>' +
-      '<label for="cap-' + s.slideId + '">Caption (optional)</label>' +
-      '<textarea id="cap-' + s.slideId + '" placeholder="e.g. Christmas morning, 1998">' + esc(s.caption||'') + '</textarea>' +
+    var isText = s.slideType === 'text';
+    var thumb = isText
+      ? '<div class="blank-thumb" style="background:' + esc(s.bgColor||'#222') + ';color:' + esc(s.textColor||'#fff') + '">' +
+        esc((s.caption||'Blank slide').slice(0,80)) + '</div>'
+      : '<img src="' + esc(s.photoUrl) + '" alt="">';
+    return '<div class="slide-row">' + thumb +
+      '<div class="grow"><b>' + (isText?'✏️ Text slide ':'Photo ') + (i+1) + ' of ' + state.slides.length + '</b>' +
+      '<div class="form-panel">' +
+      '<label for="cap-' + s.slideId + '">' + (isText?'Words on this slide':'Caption (optional)') + '</label>' +
+      '<textarea id="cap-' + s.slideId + '" placeholder="' + (isText?'e.g. And then, in 1976…':'e.g. Christmas morning, 1998') + '">' + esc(s.caption||'') + '</textarea>' +
+      '<label for="col-' + s.slideId + '">Slide background &amp; word colors</label>' +
+      '<select id="col-' + s.slideId + '">' + colorPresetOptions(s) + '</select>' +
+      '</div>' +
       '<div class="rowbtns">' +
-      '<button class="btn small secondary" data-cap="' + s.slideId + '">💾 Save caption</button>' +
+      '<button class="btn small secondary" data-cap="' + s.slideId + '">💾 Save slide</button>' +
       '<button class="btn small secondary" data-move="up" data-id="' + s.slideId + '"' + (i===0?' disabled':'') + '>⬆ Move up</button>' +
       '<button class="btn small secondary" data-move="down" data-id="' + s.slideId + '"' + (i===state.slides.length-1?' disabled':'') + '>⬇ Move down</button>' +
       '<button class="btn small danger" data-del="' + s.slideId + '">🗑 Delete</button>' +
@@ -496,14 +710,23 @@ function stepPicturesHtml(){
   return '<div class="card"><h2>Step 2 — Add pictures</h2>' +
     '<p>Tap below and pick photos from your phone or computer. You can pick several at once. ' +
     'They are shrunk automatically so uploading stays fast.</p>' +
-    '<label for="photos">📷 Choose photos</label>' +
-    '<input id="photos" type="file" accept="image/*" multiple>' +
+    '<div class="form-panel"><label for="photos">📷 Choose photos</label>' +
+    '<input id="photos" type="file" accept="image/*" multiple></div>' +
+    '<p><button class="btn secondary" id="addBlank">✏️ Add a blank text slide</button> ' +
+    '<span class="muted">Words only — great for a title slide, a chapter break, or an ending.</span></p>' +
     '<div id="upStatus"></div>' +
-    (state.slides.length ? rows : '<p class="muted">No photos yet. Add your first ones above.</p>') +
+    (state.slides.length ? rows : '<p class="muted">No slides yet. Add photos or a blank text slide above.</p>') +
     nextBtn(3,'Next: music →') + '</div>';
 }
 function wireStepPictures(){
   wireNext();
+  document.getElementById('addBlank').onclick = function(){
+    var b = this; b.disabled = true; b.textContent = 'Adding…';
+    api({action:'addSlide', showCode:showCode, pin:state.pin, slideType:'text',
+         caption:'Your words here', bgColor:'#000000', textColor:'#ffffff'})
+      .then(loadShow).then(function(){ toast('Blank slide added ✓'); screenWizard(2); })
+      .catch(function(e){ b.disabled=false; b.textContent='✏️ Add a blank text slide'; alert(e.message); });
+  };
   document.getElementById('photos').onchange = function(){
     var files = Array.prototype.slice.call(this.files || []);
     if(!files.length) return;
@@ -512,7 +735,7 @@ function wireStepPictures(){
     var chain = Promise.resolve();
     files.forEach(function(file){
       chain = chain.then(function(){
-        status.innerHTML = '<div class="ok">Uploading photo ' + (done+1) + ' of ' + files.length + '… keep this page open.</div>';
+        status.innerHTML = '<div class="ok">⬆️ Uploading photo ' + (done+1) + ' of ' + files.length + '… keep this page open.</div>'; toast('Uploading photo ' + (done+1) + ' of ' + files.length + '…');
         return compressPhoto(file)
           .then(function(dataUrl){ return api({action:'uploadPhoto', showCode:showCode, pin:state.pin, dataUrl:dataUrl}); })
           .then(function(j){ return api({action:'addSlide', showCode:showCode, pin:state.pin, photoId:j.photoId, caption:''}); })
@@ -530,10 +753,14 @@ function wireStepPictures(){
     b.onclick = function(){
       var id = b.getAttribute('data-cap');
       var st = document.getElementById('st-' + id);
-      st.innerHTML = '<div class="ok">Saving caption…</div>';
+      var colVal = document.getElementById('col-' + id).value;
+      var parts = colVal ? colVal.split('|') : ['',''];
+      b.textContent = 'Saving…';
+      st.innerHTML = '<div class="ok">Saving slide…</div>';
       api({action:'updateSlide', showCode:showCode, pin:state.pin, slideId:id,
-           caption:document.getElementById('cap-' + id).value})
-        .then(function(){ st.innerHTML = '<div class="ok">Caption saved ✓</div>'; return loadShow(); })
+           caption:document.getElementById('cap-' + id).value,
+           bgColor:parts[0]||'', textColor:parts[1]||''})
+        .then(function(){ st.innerHTML = '<div class="ok">Slide saved ✓</div>'; buttonFeedback(b,'Saved ✓'); toast('Slide saved ✓'); return loadShow(); })
         .catch(function(e){ st.innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
     };
   });
@@ -548,7 +775,7 @@ function wireStepPictures(){
   });
   Array.prototype.forEach.call(app.querySelectorAll('[data-del]'), function(b){
     b.onclick = function(){
-      if(!confirm('Delete this photo from the slideshow?')) return;
+      if(!confirm('Delete this slide from the slideshow?')) return; this.textContent='Deleting…'; this.disabled=true;
       api({action:'deleteSlide', showCode:showCode, pin:state.pin, slideId:b.getAttribute('data-id')})
         .then(loadShow).then(function(){ screenWizard(2); })
         .catch(function(e){ alert(e.message); });
@@ -564,7 +791,16 @@ function stepMusicHtml(d){
     '<p>Built-in music is made by the app itself, so it is always safe to share. ' +
     'If you upload your own song, only share it with family/friends — most recorded ' +
     'music is copyrighted, so do not post the slideshow publicly with it.</p>' +
+    '<div class="form-panel">' +
     '<label for="d-music">Music choice</label><select id="d-music">' + opts + '</select>' +
+    '<div id="youtubeBox" class="' + (d.musicMode==='youtube'?'':'hidden') + '">' +
+    '<label for="d-youtube">▶️ Paste a YouTube link</label>' +
+    '<input id="d-youtube" placeholder="https://www.youtube.com/watch?v=…" value="' +
+      esc(d.youtubeId ? 'https://www.youtube.com/watch?v=' + d.youtubeId : '') + '">' +
+    '<p class="muted">Honest notes: YouTube requires the video to stay visible, so it plays in a ' +
+    'small window in the corner of the slideshow. Ads may appear, some videos block embedding, ' +
+    'and on some phones the viewer must tap the video once for sound. Built-in music and uploaded ' +
+    'MP3s are more reliable. YouTube music is <b>not</b> included in downloaded video files.</p></div>' +
     '<div id="uploadBox" class="' + (d.musicMode==='upload'?'':'hidden') + '">' +
     '<label for="musicFile">🎵 Choose an MP3 or M4A file (about 9 MB max)</label>' +
     '<input id="musicFile" type="file" accept="audio/*,.mp3,.m4a">' +
@@ -572,8 +808,12 @@ function stepMusicHtml(d){
     '<div id="musicUpStatus"></div></div>' +
     '<label for="d-volume">Volume</label>' +
     '<input id="d-volume" type="range" min="0" max="100" value="' + Math.round((d.volume==null?0.7:d.volume)*100) + '">' +
+    '</div>' +
+    '<label class="checkrow"><input type="checkbox" id="d-stopMusic"' +
+      (d.stopMusicAtEnd===false?'':' checked') + '> ⏹ Stop the music when the slideshow ends</label>' +
     '<p><button class="btn secondary" id="musicPreview">▶️ Hear it</button>' +
     '<button class="btn secondary" id="musicStop">⏹ Stop</button></p>' +
+    '<div id="ytPreviewHost" style="position:relative;min-height:0"></div>' +
     '<div id="saveStatus"></div>' +
     '<p><button class="btn secondary" id="save3">💾 Save</button></p>' +
     nextBtn(4,'Next: style →') + '</div>';
@@ -583,6 +823,8 @@ function wireStepMusic(){
   var sel = document.getElementById('d-music');
   sel.onchange = function(){
     document.getElementById('uploadBox').classList.toggle('hidden', sel.value !== 'upload');
+    document.getElementById('youtubeBox').classList.toggle('hidden', sel.value !== 'youtube');
+    toast('Music choice: ' + sel.options[sel.selectedIndex].text);
   };
   document.getElementById('d-volume').oninput = function(){ Music.setVolume(Number(this.value)/100); };
   document.getElementById('musicPreview').onclick = function(){
@@ -592,10 +834,15 @@ function wireStepMusic(){
     previewShow.musicUrl = (d.musicMode==='upload' && d.musicFileId)
       ? 'https://drive.google.com/uc?export=download&id=' + d.musicFileId : '';
     if(d.musicMode==='upload' && !d.musicFileId){ alert('Upload a music file first, then tap Hear it.'); return; }
+    if(d.musicMode==='youtube' && !d.youtubeId){ alert('Paste a YouTube link first, then tap Hear it.'); return; }
     if(d.musicMode==='none'){ alert('Music is set to No music. Pick one of the music choices first.'); return; }
     Music.start(previewShow);
+    buttonFeedback(this, '▶️ Playing…');
+    toast('Playing music preview 🎵');
   };
-  document.getElementById('musicStop').onclick = function(){ Music.stop(); };
+  document.getElementById('musicStop').onclick = function(){
+    Music.stop(); buttonFeedback(this, 'Stopped ✓'); toast('Music stopped ⏹');
+  };
   document.getElementById('musicFile').onchange = function(){
     var file = this.files && this.files[0];
     if(!file) return;
@@ -612,7 +859,7 @@ function wireStepMusic(){
       .then(function(){ screenWizard(3); })
       .catch(function(e){ st.innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
   };
-  document.getElementById('save3').onclick = function(){ Music.stop(); saveDraft('saveStatus').catch(function(){}); };
+  document.getElementById('save3').onclick = function(){ var b=this; Music.stop(); b.textContent='Saving…'; saveDraft('saveStatus').then(function(){ buttonFeedback(b,'Saved ✓'); }).catch(function(){ b.textContent='💾 Save'; }); };
 }
 
 function stepStyleHtml(d){
@@ -621,32 +868,60 @@ function stepStyleHtml(d){
       return '<option value="' + o[0] + '"' + (val===o[0]?' selected':'') + '>' + o[1] + '</option>';
     }).join('') + '</select>';
   };
+  var curPreset = d.bgColor ? d.bgColor + '|' + (d.textColor||'') : '';
+  var presetKnown = COLOR_PRESETS.some(function(o){ return o[0]===curPreset; });
   return '<div class="card"><h2>Step 4 — Style</h2>' +
-    '<label for="d-transition">How photos change</label>' +
-    sel('d-transition', d.transition, [['fade','🌅 Fade — gentle crossfade'],
-      ['slide','➡️ Slide — photos glide in'],['zoom','🔍 Slow zoom — Ken Burns drift']]) +
-    '<label for="d-seconds">Seconds per photo</label>' +
+    '<div class="form-panel">' +
+    '<label for="d-transition">How slides change (transition)</label>' +
+    sel('d-transition', d.transition, TRANSITION_OPTIONS) +
+    '<label for="d-effect">Photo effect (movement while a slide shows)</label>' +
+    sel('d-effect', d.effect||'none', EFFECT_OPTIONS) +
+    '<label for="d-seconds">Seconds per slide</label>' +
     sel('d-seconds', String(d.secondsPerSlide), [['2','2 seconds (quick)'],['3','3 seconds'],
       ['4','4 seconds (recommended)'],['5','5 seconds'],['6','6 seconds'],['8','8 seconds (slow &amp; relaxed)'],['10','10 seconds']]) +
     '<label for="d-captionStyle">Caption style</label>' +
     sel('d-captionStyle', d.captionStyle, [['bar','Bottom bar'],['minimal','Just words (no bar)'],['big','Big words in the middle']]) +
+    '<label for="d-colorPreset">Background &amp; word colors (whole show)</label>' +
+    '<select id="d-colorPreset">' + colorPresetOptions(d) +
+      '<option value="custom"' + (curPreset && !presetKnown ? ' selected' : '') + '>🎨 Pick my own colors below…</option></select>' +
+    '<div class="color-row">' +
+    '<div><label for="d-bgColor">Background color</label>' +
+    '<input id="d-bgColor" type="color" value="' + esc(d.bgColor||'#000000') + '"></div>' +
+    '<div><label for="d-textColor">Word color</label>' +
+    '<input id="d-textColor" type="color" value="' + esc(d.textColor||'#ffffff') + '"></div></div>' +
+    '<p class="muted">Example: choose “Black background, white words” above, or pick “Pick my own” and tap the color boxes. ' +
+    'Colors apply to blank text slides, the area around photos, captions, and the opening/ending cards. ' +
+    'A single slide can override this in Step 2.</p>' +
     '<label for="d-titleText">Opening card words</label>' +
     '<input id="d-titleText" value="' + esc(d.titleText||'') + '">' +
     '<label for="d-endText">Ending card words</label>' +
     '<input id="d-endText" value="' + esc(d.endText||'') + '">' +
-    '<div id="saveStatus"></div>' +
+    '</div><div id="saveStatus"></div>' +
     '<p><button class="btn secondary" id="save4">💾 Save</button></p>' +
     nextBtn(5,'Next: preview →') + '</div>';
 }
 function wireStepStyle(){
   wireNext();
-  document.getElementById('save4').onclick = function(){ saveDraft('saveStatus').catch(function(){}); };
+  ['d-bgColor','d-textColor'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.oninput = function(){ document.getElementById('d-colorPreset').value = 'custom'; };
+  });
+  var presetEl = document.getElementById('d-colorPreset');
+  if(presetEl) presetEl.onchange = function(){
+    if(this.value && this.value !== 'custom'){
+      var parts = this.value.split('|');
+      document.getElementById('d-bgColor').value = parts[0];
+      document.getElementById('d-textColor').value = parts[1];
+    }
+    toast('Colors updated — tap Save, then Preview 🎨');
+  };
+  document.getElementById('save4').onclick = function(){ var b=this; b.textContent='Saving…'; saveDraft('saveStatus').then(function(){ buttonFeedback(b,'Saved ✓'); }).catch(function(){ b.textContent='💾 Save'; }); };
 }
 
 function stepPreviewHtml(d){
   var total = (state.slides.length + 2) * (Number(d.secondsPerSlide)||4);
   return '<div class="card"><h2>Step 5 — Preview</h2>' +
-    '<p>' + state.slides.length + ' photos + opening and ending cards. ' +
+    '<p>' + state.slides.length + ' slides + opening and ending cards. ' +
     'Full playing time about <b>' + total + ' seconds</b>.</p>' +
     (state.slides.length
       ? '<p><button class="btn big" id="previewPlay">▶️ Play preview</button></p>'
@@ -670,8 +945,8 @@ function stepShareHtml(d){
   return '<div class="card"><h2>Step 6 — Share 🎁</h2>' +
     '<p>Send this link to family or coworkers. Anyone with the link can watch — ' +
     'only you, with your PIN, can edit.</p>' +
-    '<label for="shareUrl">Your slideshow link</label>' +
-    '<input id="shareUrl" readonly value="' + esc(shareLink()) + '">' +
+    '<div class="form-panel"><label for="shareUrl">Your slideshow link</label>' +
+    '<input id="shareUrl" readonly value="' + esc(shareLink()) + '"></div>' +
     '<p><button class="btn big" id="copyLink">📋 Copy link</button>' +
     '<button class="btn secondary" id="nativeShare">💌 Share…</button></p>' +
     '<div id="copyStatus"></div>' +
@@ -689,16 +964,21 @@ function stepShareHtml(d){
 }
 function wireStepShare(){
   document.getElementById('copyLink').onclick = function(){
+    var btn = this;
     var link = shareLink(), st = document.getElementById('copyStatus');
-    var done = function(){ st.innerHTML = '<div class="ok">Link copied ✓ Paste it into a text or email.</div>'; };
+    var done = function(){
+      st.innerHTML = '<div class="ok">Link Copied ✓ Paste it into a text or email.</div>';
+      buttonFeedback(btn, 'Link Copied ✓');
+      toast('Link Copied ✓');
+    };
     if(navigator.clipboard && navigator.clipboard.writeText)
       navigator.clipboard.writeText(link).then(done).catch(function(){ prompt('Copy this link:', link); });
     else prompt('Copy this link:', link);
   };
-  document.getElementById('nativeShare').onclick = function(){ shareThis(); };
+  document.getElementById('nativeShare').onclick = function(){ shareThis(this); };
   document.getElementById('exportBtn').onclick = function(){ Exporter.run(); };
   document.getElementById('deleteShow').onclick = function(){
-    if(!confirm('Delete this whole slideshow? This cannot be undone.')) return;
+    if(!confirm('Delete this whole slideshow? This cannot be undone.')) return; this.textContent='Deleting…'; this.disabled=true;
     api({action:'deleteShow', showCode:showCode, pin:state.pin})
       .then(function(){ showCode=''; state.show=null; state.slides=[]; alert('Slideshow deleted.'); screenHome(); })
       .catch(function(e){ alert(e.message); });
@@ -712,8 +992,16 @@ var Player = {
   start:function(show, slides){
     this.show = show;
     this.items = [{type:'title'}]
-      .concat(slides.map(function(s){ return {type:'photo', slide:s}; }))
+      .concat(slides.map(function(s){
+        return {type:(s.slideType==='text'?'text':'photo'), slide:s};
+      }))
       .concat([{type:'end'}]);
+    var self0 = this;
+    this.items.forEach(function(item){
+      item.transition = resolveTransition(show.transition);
+      item.effect = resolveEffect(show.effect);
+    });
+    this.musicStarted = false;
     this.idx = 0; this.elapsed = 0; this.muted = false;
     var root = document.getElementById('playerRoot');
     root.innerHTML =
@@ -744,6 +1032,7 @@ var Player = {
     };
     document.getElementById('pClose').onclick = function(){ self.close(); };
     Music.start(show);
+    this.musicStarted = true;
     this.playing = true;
     this.render();
     this.armTimer();
@@ -753,26 +1042,60 @@ var Player = {
     var stage = document.getElementById('stage');
     var item = this.items[this.idx];
     var t = templateById(this.show.template);
-    var anim = 'anim-' + (this.show.transition || 'fade');
-    var dur = this.show.transition === 'zoom' ? ' style="animation-duration:' + this.seconds() + 's"' : '';
+    var trans = item.transition || resolveTransition(this.show.transition);
+    var fx = item.effect || resolveEffect(this.show.effect);
+    var anim = 'anim-' + trans;
+    var fxClass = (fx && fx !== 'none') ? ' fx-' + fx : '';
+    var dur = ' style="animation-duration:' +
+      ((trans==='kenburns'||trans==='zoom'||fxClass) ? this.seconds() : 0.9) + 's"';
+    var showBg = this.show.bgColor || '';
+    var showTx = this.show.textColor || '';
+    var cardBg = showBg || t.css;
+    var cardTx = showTx || '#fff';
+    stage.style.background = showBg || '#000';
+    // Reaching the ending card = slideshow is over: stop music (default).
+    if(item.type === 'end' && this.show.stopMusicAtEnd !== false && this.musicStarted){
+      Music.stop(); this.musicStarted = false;
+    }
+    var ytHtml = '';
+    var oldYt = document.getElementById('ytBox');
+    if(oldYt) ytHtml = oldYt.outerHTML;
     if(item.type === 'title'){
-      stage.innerHTML = '<div class="card-face ' + anim + '" style="background:' + t.css + '">' +
+      stage.innerHTML = '<div class="card-face ' + anim + '" style="background:' + cardBg + ';color:' + cardTx + '">' +
         '<h1>' + esc(this.show.titleText || this.show.title) + '</h1>' +
-        (this.show.occasion ? '<p>' + esc(this.show.occasion) + '</p>' : '') + '</div>';
+        (this.show.occasion ? '<p>' + esc(this.show.occasion) + '</p>' : '') + '</div>' + ytHtml;
     } else if(item.type === 'end'){
-      stage.innerHTML = '<div class="card-face ' + anim + '" style="background:' + t.css + '">' +
+      stage.innerHTML = '<div class="card-face ' + anim + '" style="background:' + cardBg + ';color:' + cardTx + '">' +
         '<h1>' + esc(this.show.endText || 'Thanks for watching!') + '</h1>' +
         '<p><button class="btn big" id="endMakeOwn">✨ Make your own slideshow</button></p>' +
-        '<p><button class="btn secondary" id="endReplay">↻ Watch again</button></p></div>';
+        '<p><button class="btn secondary" id="endReplay">↻ Watch again</button></p></div>' + ytHtml;
       var self = this;
       document.getElementById('endMakeOwn').onclick = function(){
         self.close(); showCode=''; state.show=null; screenHome();
       };
-      document.getElementById('endReplay').onclick = function(){ self.go(0); };
+      document.getElementById('endReplay').onclick = function(){
+        // Restart music for the replay, and re-roll random choices.
+        self.items.forEach(function(it){
+          it.transition = resolveTransition(self.show.transition);
+          it.effect = resolveEffect(self.show.effect);
+        });
+        Music.start(self.show); self.musicStarted = true;
+        self.playing = true; self.go(0);
+      };
+    } else if(item.type === 'text'){
+      var bg = item.slide.bgColor || showBg || '#000';
+      var tx = item.slide.textColor || showTx || '#fff';
+      stage.innerHTML = '<div class="card-face ' + anim + fxClass + '"' + dur +
+        ' style="background:' + esc(bg) + ';color:' + esc(tx) + '">' +
+        '<h1>' + esc(item.slide.caption || '') + '</h1></div>' + ytHtml;
     } else {
       var cap = item.slide.caption
-        ? '<div class="cap ' + esc(this.show.captionStyle || 'bar') + '">' + esc(item.slide.caption) + '</div>' : '';
-      stage.innerHTML = '<img class="photo ' + anim + '"' + dur + ' src="' + esc(item.slide.photoUrl) + '" alt="">' + cap;
+        ? '<div class="cap ' + esc(this.show.captionStyle || 'bar') + '"' +
+          (showTx ? ' style="color:' + esc(showTx) + '"' : '') + '>' +
+          esc(item.slide.caption) + '</div>' : '';
+      var slideBg = item.slide.bgColor || showBg || '#000';
+      stage.innerHTML = '<img class="photo ' + anim + fxClass + '"' + dur +
+        ' style="background:' + esc(slideBg) + '" src="' + esc(item.slide.photoUrl) + '" alt="">' + cap + ytHtml;
     }
     document.getElementById('counter').textContent =
       (this.idx+1) + ' of ' + this.items.length;
@@ -793,7 +1116,11 @@ var Player = {
     var self = this;
     var remain = Math.max(200, this.seconds()*1000 - this.elapsed);
     this.timer = setTimeout(function(){
-      if(self.idx >= self.items.length - 1){ self.pause(); return; }
+      if(self.idx >= self.items.length - 1){
+        self.pause();
+        if(self.show.stopMusicAtEnd !== false){ Music.stop(); self.musicStarted = false; }
+        return;
+      }
       self.idx++; self.render(); self.armTimer();
     }, remain);
     this.progressTimer = setInterval(function(){
@@ -825,6 +1152,9 @@ var Player = {
   },
   go:function(i){
     this.idx = Math.max(0, Math.min(this.items.length-1, i));
+    if(this.idx === 0 && !this.musicStarted && this.playing){
+      Music.start(this.show); this.musicStarted = true;
+    }
     this.render();
     this.armTimer();
   },
@@ -888,32 +1218,65 @@ var Exporter = {
     return g;
   },
   drawItem:function(ctx, w, h, show, item, img, progress){
-    ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
+    var trans = item.transition || show.transition || 'fade';
+    var fx = item.effect || 'none';
+    var bg = (item.slide && item.slide.bgColor) || show.bgColor || '#000';
+    var tx = (item.slide && item.slide.textColor) || show.textColor || '#fff';
+    ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
     if(item.type === 'photo' && img){
       var scale = Math.max(w/img.width, h/img.height);
-      if(show.transition === 'zoom') scale *= (1 + 0.12*progress);
+      if(trans === 'kenburns' || trans === 'zoom') scale *= (1 + 0.14*progress);
+      if(trans === 'zoomin') scale *= (0.85 + 0.15*Math.min(1, progress*3));
+      if(trans === 'zoomout') scale *= (1.2 - 0.2*Math.min(1, progress*3));
+      if(fx === 'zoomsettle') scale *= (progress < 0.35 ? 1.28 - 0.28*(progress/0.35) : 1 + 0.07*((progress-0.35)/0.65));
+      if(fx === 'pan') scale *= 1.16;
+      if(fx === 'float') scale *= 1.05;
       var dw = img.width*scale, dh = img.height*scale;
       var dx = (w-dw)/2, dy = (h-dh)/2;
-      if(show.transition === 'slide' && progress < 0.18) dx += (1-progress/0.18)*w*0.08;
+      var entry = Math.max(0, 1 - progress/0.2); // 1 -> 0 during entry
+      if(trans === 'slide') dx += entry*w*0.1;
+      if(trans === 'slideright') dx -= entry*w*0.1;
+      if(trans === 'slideup') dy += entry*h*0.12;
+      if(fx === 'flyleft') dx -= entry*w*0.16;
+      if(fx === 'flyright') dx += entry*w*0.16;
+      if(fx === 'flyup') dy += entry*h*0.18;
+      if(fx === 'pan') dx += (progress - 0.5)*w*0.07;
+      if(fx === 'float') dy += Math.sin(progress*Math.PI*2)*h*0.016;
+      if(fx === 'bounce' && progress < 0.55) dy += Math.abs(Math.sin(progress/0.55*Math.PI*2))*(1-progress/0.55)*h*0.05;
+      ctx.save();
+      if(trans === 'flip' && progress < 0.25){
+        ctx.translate(w/2, 0); ctx.scale(Math.max(0.08, progress/0.25), 1); ctx.translate(-w/2, 0);
+      }
+      if(fx === 'rotatesettle' && progress < 0.3){
+        ctx.translate(w/2, h/2); ctx.rotate(-0.07*(1-progress/0.3)); ctx.translate(-w/2, -h/2);
+      }
+      if(trans === 'wipe' && progress < 0.3){
+        ctx.beginPath(); ctx.rect(0, 0, w*(progress/0.3), h); ctx.clip();
+      }
+      if(trans === 'blur' && progress < 0.3 && ctx.filter !== undefined){
+        ctx.filter = 'blur(' + Math.round(18*(1-progress/0.3)) + 'px)';
+      }
       ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
       if(item.slide.caption){
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+        ctx.fillStyle = tx; ctx.textAlign = 'center';
         if(show.captionStyle === 'big'){
           ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,h/2-70,w,140);
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 54px Georgia, serif';
+          ctx.fillStyle = tx; ctx.font = 'bold 54px Georgia, serif';
           this.wrapText(ctx, item.slide.caption, w/2, h/2+18, w-120, 62);
         } else {
           if(show.captionStyle === 'bar'){ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,h-110,w,110); }
-          ctx.fillStyle = '#fff'; ctx.font = '40px Georgia, serif';
+          ctx.fillStyle = tx; ctx.font = '40px Georgia, serif';
           ctx.shadowColor = '#000'; ctx.shadowBlur = 8;
           this.wrapText(ctx, item.slide.caption, w/2, h-48, w-120, 48);
           ctx.shadowBlur = 0;
         }
       }
     } else {
-      ctx.fillStyle = this.gradientFor(ctx, w, h, show.template);
+      ctx.fillStyle = (item.type === 'text' || show.bgColor)
+        ? bg : this.gradientFor(ctx, w, h, show.template);
       ctx.fillRect(0,0,w,h);
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.fillStyle = tx; ctx.textAlign = 'center';
       var main = item.type === 'title' ? (show.titleText || show.title)
         : item.type === 'end' ? (show.endText || 'Thanks for watching!')
         : (item.slide.caption || '');
@@ -927,27 +1290,40 @@ var Exporter = {
   },
   run:function(){
     var status = document.getElementById('exportStatus');
+    var btn = document.getElementById('exportBtn');
+    if(btn){ btn.disabled = true; btn.textContent = '🎬 Preparing video…'; }
+    var restoreBtn = function(label){
+      if(btn){ btn.disabled = false; btn.textContent = label || '🎬 Make video file'; }
+    };
+    this._restoreBtn = restoreBtn;
     var show = JSON.parse(JSON.stringify(state.draft || state.show));
     show.musicUrl = (show.musicMode==='upload' && show.musicFileId)
       ? 'https://drive.google.com/uc?export=download&id=' + show.musicFileId : '';
-    if(!state.slides.length){ status.innerHTML = '<div class="error">Add pictures in Step 2 first.</div>'; return; }
+    if(!state.slides.length){ status.innerHTML = '<div class="error">Add pictures in Step 2 first.</div>'; restoreBtn(); return; }
     var mime = this.pickMime();
     var testCanvas = document.createElement('canvas');
     if(!mime || !testCanvas.captureStream){
       status.innerHTML = '<div class="error">This browser cannot record video. ' +
         'Try Chrome, Edge, or Safari — or just share the link above, which always works.</div>';
+      restoreBtn();
       return;
     }
     var isMp4 = mime.indexOf('mp4') >= 0;
     var ext = isMp4 ? 'mp4' : 'webm';
     var seconds = Number(show.secondsPerSlide) || 4;
     var items = [{type:'title'}]
-      .concat(state.slides.map(function(s){ return {type:'photo', slide:s}; }))
+      .concat(state.slides.map(function(s){
+        return {type:(s.slideType==='text'?'text':'photo'), slide:s};
+      }))
       .concat([{type:'end'}]);
+    items.forEach(function(item){
+      item.transition = resolveTransition(show.transition);
+      item.effect = resolveEffect(show.effect);
+    });
     var totalSec = items.length * seconds;
     this.cancelled = false;
     var self = this;
-    status.innerHTML = '<div class="ok">Preparing photos…</div>';
+    status.innerHTML = '<div class="ok">🎬 Preparing photos…</div>'; toast('Preparing video… 🎬');
     var images = new Array(items.length).fill(null);
     var failed = 0;
     var chain = Promise.resolve();
@@ -966,7 +1342,8 @@ var Exporter = {
       var stream = canvas.captureStream(30);
       // Audio: built-in music mixes cleanly; uploaded music is decoded if
       // the browser is allowed to fetch it, otherwise video is silent.
-      var audioNote = '';
+      var audioNote = (show.musicMode === 'youtube')
+        ? ' (YouTube music cannot be recorded into a video file, so this video is silent — the share link plays it.)' : '';
       var audioReady = Promise.resolve();
       if(show.musicMode !== 'none' && Music.ensureCtx()){
         var dest = Music.ctx.createMediaStreamDestination();
@@ -997,7 +1374,7 @@ var Exporter = {
         status.innerHTML = '<div class="ok">🎬 Recording… <span id="expPct">0%</span> — keep this tab open and on screen. ' +
           'This takes about ' + totalSec + ' seconds.</div>' +
           '<p><button class="btn danger" id="expCancel">Cancel recording</button></p>';
-        document.getElementById('expCancel').onclick = function(){ self.cancelled = true; };
+        document.getElementById('expCancel').onclick = function(){ self.cancelled = true; this.textContent='Cancelling…'; this.disabled=true; };
         rec.start(500);
         var draw = function(){
           var elapsed = (performance.now() - started)/1000;
@@ -1009,7 +1386,7 @@ var Exporter = {
           var progress = (elapsed - idx*seconds)/seconds;
           self.drawItem(ctx, 1280, 720, show, items[idx], images[idx], progress);
           // Fade: crossfade into the next item during the last 0.6s.
-          if(show.transition === 'fade' && idx < items.length-1){
+          if((items[idx].transition === 'fade' || items[idx].transition === 'crossfade') && idx < items.length-1){
             var remain = (idx+1)*seconds - elapsed;
             if(remain < 0.6){
               ctx.save();
@@ -1028,8 +1405,12 @@ var Exporter = {
           if(self._uploadSrc){ try{ self._uploadSrc.stop(); }catch(e){} self._uploadSrc = null; }
           if(self.cancelled){
             status.innerHTML = '<div class="error">Recording cancelled. No file was made.</div>';
+            if(self._restoreBtn) self._restoreBtn();
+            toast('Recording cancelled');
             return;
           }
+          if(self._restoreBtn) self._restoreBtn('🎬 Make another video file');
+          toast('Video ready ✓');
           var blob = new Blob(chunks, {type:mime.split(';')[0]});
           var url = URL.createObjectURL(blob);
           var name = (show.title || 'slideshow').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-') + '.' + ext;
@@ -1044,6 +1425,7 @@ var Exporter = {
       });
     }).catch(function(e){
       Music.stop();
+      if(self._restoreBtn) self._restoreBtn();
       status.innerHTML = '<div class="error">Video export hit a problem: ' + esc(e.message) +
         ' The share link above still works for watching.</div>';
     });
