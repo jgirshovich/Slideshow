@@ -257,8 +257,15 @@ function readAsDataUrl(file){
 
 /* Built-in music: original chord patterns synthesized with WebAudio.
    Nothing to license. Uploaded music is the owner's responsibility. */
+var FADE_SECONDS = {quick:1.5, normal:2.5, slow:4};
+function fadeSecondsFor(show){
+  var d = show && show.fadeMusicDuration;
+  return FADE_SECONDS[d] || FADE_SECONDS.normal;
+}
 var Music = {
   ctx:null, gain:null, timer:null, step:0, mode:'none', audioEl:null, extraDest:null,
+  exportGain:null, baseVolume:0.7, repeat:true, fadeOut:true, fadeSeconds:2.5,
+  fading:false, fadeTimer:null, fadeInterval:null, tickCount:0, maxTicks:0,
   patterns:{
     gentle:  {stepDur:0.55, wave:'triangle', kind:'arp',  gain:0.16,
       chords:[[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]]},
@@ -301,17 +308,43 @@ var Music = {
     g.gain.exponentialRampToValueAtTime(vol, when + Math.min(0.08, dur*0.2));
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     o.connect(g); g.connect(this.gain);
-    if(this.extraDest) g.connect(this.extraDest);
+    if(this.exportGain) g.connect(this.exportGain);
     o.start(when); o.stop(when + dur + 0.05);
   },
+  /* Remember the show's music settings (repeat / fade) for this playback. */
+  applySettings:function(show){
+    this.baseVolume = (show && show.volume!=null) ? show.volume : 0.7;
+    this.repeat = !show || show.repeatMusic !== false;
+    this.fadeOut = !show || show.fadeMusicOut !== false;
+    this.fadeSeconds = fadeSecondsFor(show);
+  },
   startBuiltin:function(mode, volume, extraDest){
-    this.stop();
+    this.stop(true);
     if(!this.ensureCtx()) return false;
-    this.mode = mode; this.extraDest = extraDest || null;
-    this.gain.gain.value = volume;
     var pat = this.patterns[mode]; if(!pat) return false;
-    var self = this; this.step = 0;
+    this.mode = mode; this.extraDest = extraDest || null;
+    this.baseVolume = volume;
+    // Recorded track gets its own gain so export volume + fade match playback.
+    this.exportGain = null;
+    if(extraDest){
+      this.exportGain = this.ctx.createGain();
+      this.exportGain.gain.value = volume;
+      this.exportGain.connect(extraDest);
+    }
+    this.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+    var self = this; this.step = 0; this.tickCount = 0;
+    // Built-in "songs" are chord patterns. With Repeat on they loop until the
+    // show ends. With Repeat off they play the pattern through 3 times
+    // (roughly 25-40 seconds) and then end, fading if fade-out is on.
+    this.maxTicks = this.repeat ? 0 : (pat.kind === 'pad' ? 4 : 16) * 3;
     var tick = function(){
+      if(self.maxTicks && self.tickCount >= self.maxTicks){
+        if(self.fadeOut) self.fadeOutAndStop(null, self.fadeSeconds);
+        else self.stop(true);
+        return;
+      }
+      self.tickCount++;
       var chord = pat.chords[Math.floor(self.step/4) % pat.chords.length];
       var now = self.ctx.currentTime + 0.05;
       if(pat.kind === 'pad'){
@@ -330,36 +363,51 @@ var Music = {
     return true;
   },
   startUpload:function(url, volume){
-    this.stop();
-    this.mode = 'upload';
+    this.stop(true);
+    this.mode = 'upload'; this.baseVolume = volume;
     this.audioEl = new Audio(url);
-    this.audioEl.loop = true;
+    this.audioEl.loop = this.repeat;   // repeat until the show ends, or play once
     this.audioEl.volume = volume;
+    var self = this;
+    if(!this.repeat && this.fadeOut){
+      // Fade the last seconds of the song itself if it ends mid-show.
+      this.audioEl.addEventListener('timeupdate', function(){
+        var a = self.audioEl;
+        if(!a || self.fading || !isFinite(a.duration) || a.duration <= 0) return;
+        var remain = a.duration - a.currentTime;
+        if(remain > 0 && remain <= self.fadeSeconds)
+          self.fadeOutAndStop(null, remain);
+      });
+    }
     var p = this.audioEl.play();
     if(p && p.catch) p.catch(function(){});
     return true;
   },
   start:function(show, extraDest){
-    var vol = (show.volume==null?0.7:show.volume);
+    this.applySettings(show);
+    var vol = this.baseVolume;
     if(show.musicMode === 'upload' && show.musicUrl) return this.startUpload(show.musicUrl, vol);
     if(show.musicMode === 'youtube' && show.youtubeId && !extraDest)
       return this.startYoutube(show.youtubeId, vol);
     if(this.patterns[show.musicMode]) return this.startBuiltin(show.musicMode, vol, extraDest);
-    this.stop(); return false;
+    this.stop(true); return false;
   },
   /* YouTube: the video must stay visible (YouTube's rules), so it plays in a
      small window on the stage. Started from the viewer's Play tap, which
-     usually lets sound start; some phones still require tapping the video. */
+     usually lets sound start; some phones still require tapping the video.
+     Repeat uses YouTube's loop (needs playlist=<same video id>). */
   startYoutube:function(videoId, volume){
-    this.stop();
-    this.mode = 'youtube';
+    this.stop(true);
+    this.mode = 'youtube'; this.baseVolume = volume;
     var host = document.getElementById('stage') || document.getElementById('ytPreviewHost');
     if(!host) return false;
     var box = document.createElement('div');
     box.id = 'ytBox';
+    var loopParams = this.repeat
+      ? '&loop=1&playlist=' + encodeURIComponent(videoId) : '';
     box.innerHTML = '<iframe id="ytFrame" title="YouTube music" ' +
       'src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) +
-      '?autoplay=1&rel=0&playsinline=1&enablejsapi=1" ' +
+      '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + loopParams + '" ' +
       'allow="autoplay; encrypted-media" allowfullscreen></iframe>';
     host.appendChild(box);
     var self = this;
@@ -371,24 +419,89 @@ var Music = {
     if(f && f.contentWindow)
       f.contentWindow.postMessage(JSON.stringify({event:'command', func:func, args:args||[]}), '*');
   },
+  cancelFade:function(){
+    if(this.fadeTimer){ clearTimeout(this.fadeTimer); this.fadeTimer = null; }
+    if(this.fadeInterval){ clearInterval(this.fadeInterval); this.fadeInterval = null; }
+    this.fading = false;
+  },
+  /* Fade volume smoothly to zero over `seconds`, then stop.
+     `show` (optional) supplies fade on/off + duration settings. */
+  fadeOutAndStop:function(show, seconds){
+    if(show) this.applySettings(show);
+    var dur = (seconds != null) ? seconds : this.fadeSeconds;
+    if(this.mode === 'none' || !this.fadeOut || dur <= 0){ this.stop(true); return; }
+    if(this.fading) return;
+    this.fading = true;
+    var self = this;
+    var finish = function(){ self.cancelFade(); self.stop(true); };
+    if(this.patterns[this.mode] && this.ctx && this.gain){
+      var now = this.ctx.currentTime;
+      [this.gain, this.exportGain].forEach(function(node){
+        if(!node) return;
+        var cur = Math.max(0.0001, node.gain.value);
+        node.gain.cancelScheduledValues(now);
+        node.gain.setValueAtTime(cur, now);
+        node.gain.linearRampToValueAtTime(0.0001, now + dur);
+      });
+      this.fadeTimer = setTimeout(finish, dur*1000 + 80);
+    } else if(this.mode === 'upload' && this.audioEl){
+      var startVol = this.audioEl.volume, steps = Math.max(4, Math.round(dur/0.05)), n = 0;
+      this.fadeInterval = setInterval(function(){
+        n++;
+        if(self.audioEl) self.audioEl.volume = Math.max(0, startVol * (1 - n/steps));
+        if(n >= steps) finish();
+      }, 50);
+    } else if(this.mode === 'youtube'){
+      var startPct = Math.round(this.baseVolume*100), ySteps = Math.max(4, Math.round(dur/0.1)), k = 0;
+      this.fadeInterval = setInterval(function(){
+        k++;
+        self.ytCommand('setVolume', [Math.max(0, Math.round(startPct * (1 - k/ySteps)))]);
+        if(k >= ySteps) finish();
+      }, 100);
+    } else {
+      finish();
+    }
+  },
   setVolume:function(v){
-    if(this.gain) this.gain.gain.value = v;
+    // Turning sound back up during a fade cancels the fade (Watch Again /
+    // unmute restores full set volume). Muting to 0 lets the fade finish.
+    if(this.fading && v > 0){
+      this.cancelFade();
+      this.baseVolume = v;
+    } else if(v > 0){
+      this.baseVolume = v;
+    }
+    if(this.gain && this.ctx){
+      this.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.gain.gain.setValueAtTime(v, this.ctx.currentTime);
+    }
+    if(this.exportGain && this.ctx){
+      this.exportGain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.exportGain.gain.setValueAtTime(v, this.ctx.currentTime);
+    }
     if(this.audioEl) this.audioEl.volume = v;
     if(this.mode === 'youtube'){
       if(v === 0) this.ytCommand('mute');
       else { this.ytCommand('unMute'); this.ytCommand('setVolume', [Math.round(v*100)]); }
     }
   },
-  stop:function(){
+  /* stop() lets an in-progress fade finish (e.g. closing the player);
+     stop(true) stops right now (explicit Stop button, starting new music). */
+  stop:function(force){
+    if(this.fading && !force) return;
+    this.cancelFade();
     if(this.timer){ clearInterval(this.timer); this.timer = null; }
     if(this.audioEl){ try{ this.audioEl.pause(); }catch(e){} this.audioEl = null; }
     if(this.mode === 'youtube') this.ytCommand('stopVideo');
     var box = document.getElementById('ytBox');
     if(box) box.remove();
-    this.extraDest = null; this.mode = 'none';
+    if(this.gain && this.ctx){
+      this.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+      this.gain.gain.setValueAtTime(this.baseVolume, this.ctx.currentTime);
+    }
+    this.extraDest = null; this.exportGain = null; this.mode = 'none';
   }
 };
-
 /* ================= screens ================= */
 function screenConnect(){
   app.innerHTML = '<div class="card"><h1>🎞️ Slideshow Creator</h1>' +
@@ -450,6 +563,7 @@ function screenHome(){
       occasion: document.getElementById('coccasion').value,
       template: t.id, theme: t.id, titleText: t.titleText, endText: t.endText,
       musicMode: t.music, transition: t.transition, secondsPerSlide: t.seconds,
+      stopMusicAtEnd:true, fadeMusicOut:true, fadeMusicDuration:'normal', repeatMusic:true,
       pin: document.getElementById('cpin').value
     }).then(function(j){
       showCode = j.showCode;
@@ -477,6 +591,9 @@ function screenHomeKeep(){
 
 function loadShow(){
   return api({action:'getShow', showCode:showCode}).then(function(j){
+    if(j.show.fadeMusicOut === undefined) j.show.fadeMusicOut = true;
+    if(!j.show.fadeMusicDuration) j.show.fadeMusicDuration = 'normal';
+    if(j.show.repeatMusic === undefined) j.show.repeatMusic = true;
     state.show = j.show; state.slides = j.slides;
     state.draft = JSON.parse(JSON.stringify(j.show));
     state.pin = savedPin();
@@ -599,6 +716,11 @@ function collectDraft(){
   if((v=get('d-youtube'))!==null) d.youtubeId = youtubeIdFrom(v);
   var stopEl = document.getElementById('d-stopMusic');
   if(stopEl) d.stopMusicAtEnd = stopEl.checked;
+  var fadeEl = document.getElementById('d-fadeMusic');
+  if(fadeEl) d.fadeMusicOut = fadeEl.checked;
+  if((v=get('d-fadeDuration'))!==null) d.fadeMusicDuration = v;
+  var repeatEl = document.getElementById('d-repeatMusic');
+  if(repeatEl) d.repeatMusic = repeatEl.checked;
   var preset = get('d-colorPreset');
   if(preset !== null){
     if(preset === 'custom'){
@@ -623,6 +745,9 @@ function saveDraft(statusId){
     musicMode:d.musicMode, musicFileId:d.musicFileId||'', musicName:d.musicName||'',
     youtubeUrl:d.youtubeId||'',
     stopMusicAtEnd:(d.stopMusicAtEnd!==false),
+    fadeMusicOut:(d.fadeMusicOut!==false),
+    fadeMusicDuration:d.fadeMusicDuration||'normal',
+    repeatMusic:(d.repeatMusic!==false),
     volume:d.volume
   }).then(function(){
     state.show = JSON.parse(JSON.stringify(d));
@@ -811,6 +936,19 @@ function stepMusicHtml(d){
     '</div>' +
     '<label class="checkrow"><input type="checkbox" id="d-stopMusic"' +
       (d.stopMusicAtEnd===false?'':' checked') + '> ⏹ Stop the music when the slideshow ends</label>' +
+    '<label class="checkrow"><input type="checkbox" id="d-fadeMusic"' +
+      (d.fadeMusicOut===false?'':' checked') + '> 🌅 Fade the music out gently at the end (instead of stopping suddenly)</label>' +
+    '<div class="form-panel"><label for="d-fadeDuration">Fade-out speed</label>' +
+    '<select id="d-fadeDuration">' +
+      [['quick','Quick fade (about 1½ seconds)'],['normal','Normal fade (about 2½ seconds)'],
+       ['slow','Slow fade (about 4 seconds)']].map(function(o){
+        return '<option value="' + o[0] + '"' +
+          ((d.fadeMusicDuration||'normal')===o[0]?' selected':'') + '>' + o[1] + '</option>';
+      }).join('') + '</select></div>' +
+    '<label class="checkrow"><input type="checkbox" id="d-repeatMusic"' +
+      (d.repeatMusic===false?'':' checked') + '> 🔁 Repeat the music until the slideshow ends (if the song finishes first, it starts again)</label>' +
+    '<p class="muted">With Repeat off, the music plays once and the rest of the slideshow is quiet. ' +
+    'Fade-out also applies when a viewer closes the slideshow early.</p>' +
     '<p><button class="btn secondary" id="musicPreview">▶️ Hear it</button>' +
     '<button class="btn secondary" id="musicStop">⏹ Stop</button></p>' +
     '<div id="ytPreviewHost" style="position:relative;min-height:0"></div>' +
@@ -841,7 +979,7 @@ function wireStepMusic(){
     toast('Playing music preview 🎵');
   };
   document.getElementById('musicStop').onclick = function(){
-    Music.stop(); buttonFeedback(this, 'Stopped ✓'); toast('Music stopped ⏹');
+    Music.stop(true); buttonFeedback(this, 'Stopped ✓'); toast('Music stopped ⏹');
   };
   document.getElementById('musicFile').onchange = function(){
     var file = this.files && this.files[0];
@@ -859,7 +997,7 @@ function wireStepMusic(){
       .then(function(){ screenWizard(3); })
       .catch(function(e){ st.innerHTML = '<div class="error">' + esc(e.message) + '</div>'; });
   };
-  document.getElementById('save3').onclick = function(){ var b=this; Music.stop(); b.textContent='Saving…'; saveDraft('saveStatus').then(function(){ buttonFeedback(b,'Saved ✓'); }).catch(function(){ b.textContent='💾 Save'; }); };
+  document.getElementById('save3').onclick = function(){ var b=this; Music.stop(true); b.textContent='Saving…'; saveDraft('saveStatus').then(function(){ buttonFeedback(b,'Saved ✓'); }).catch(function(){ b.textContent='💾 Save'; }); };
 }
 
 function stepStyleHtml(d){
@@ -1053,9 +1191,9 @@ var Player = {
     var cardBg = showBg || t.css;
     var cardTx = showTx || '#fff';
     stage.style.background = showBg || '#000';
-    // Reaching the ending card = slideshow is over: stop music (default).
+    // Reaching the ending card = slideshow is over: fade music out (default).
     if(item.type === 'end' && this.show.stopMusicAtEnd !== false && this.musicStarted){
-      Music.stop(); this.musicStarted = false;
+      Music.fadeOutAndStop(this.show); this.musicStarted = false;
     }
     var ytHtml = '';
     var oldYt = document.getElementById('ytBox');
@@ -1118,7 +1256,7 @@ var Player = {
     this.timer = setTimeout(function(){
       if(self.idx >= self.items.length - 1){
         self.pause();
-        if(self.show.stopMusicAtEnd !== false){ Music.stop(); self.musicStarted = false; }
+        if(self.show.stopMusicAtEnd !== false){ Music.fadeOutAndStop(self.show); self.musicStarted = false; }
         return;
       }
       self.idx++; self.render(); self.armTimer();
@@ -1160,7 +1298,15 @@ var Player = {
   },
   close:function(){
     this.clearTimers(); this.playing = false;
-    Music.stop();
+    var ytBox = document.getElementById('ytBox');
+    if(ytBox && Music.mode === 'youtube' && Music.fadeOut){
+      // Keep the small YouTube window on screen just long enough to fade.
+      ytBox.style.position = 'fixed'; ytBox.style.zIndex = '60';
+      document.body.appendChild(ytBox);
+    }
+    if(this.musicStarted) Music.fadeOutAndStop(this.show);
+    else Music.stop();
+    this.musicStarted = false;
     document.getElementById('playerRoot').innerHTML = '';
     if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
   }
@@ -1321,7 +1467,7 @@ var Exporter = {
       item.effect = resolveEffect(show.effect);
     });
     var totalSec = items.length * seconds;
-    this.cancelled = false;
+    this.cancelled = false; this._exportFaded = false; this._exportGain = null;
     var self = this;
     status.innerHTML = '<div class="ok">🎬 Preparing photos…</div>'; toast('Preparing video… 🎬');
     var images = new Array(items.length).fill(null);
@@ -1349,6 +1495,7 @@ var Exporter = {
         var dest = Music.ctx.createMediaStreamDestination();
         dest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
         if(Music.patterns[show.musicMode]){
+          Music.applySettings(show);
           Music.startBuiltin(show.musicMode, show.volume==null?0.7:show.volume, dest);
         } else if(show.musicMode === 'upload' && show.musicUrl){
           audioReady = fetch(show.musicUrl)
@@ -1356,10 +1503,12 @@ var Exporter = {
             .then(function(buf){ return Music.ctx.decodeAudioData(buf); })
             .then(function(decoded){
               var src = Music.ctx.createBufferSource();
-              src.buffer = decoded; src.loop = true;
+              src.buffer = decoded; src.loop = (show.repeatMusic !== false);
+              self._exportGain = null;
               var g = Music.ctx.createGain();
               g.gain.value = show.volume==null?0.7:show.volume;
               src.connect(g); g.connect(dest); g.connect(Music.ctx.destination);
+              self._exportGain = g;
               src.start();
               self._uploadSrc = src;
             })
@@ -1395,13 +1544,26 @@ var Exporter = {
               ctx.restore();
             }
           }
+          // Fade the music out over the last seconds of the video file.
+          if(show.fadeMusicOut !== false && !self._exportFaded &&
+             elapsed >= totalSec - fadeSecondsFor(show)){
+            self._exportFaded = true;
+            var remainSec = Math.max(0.1, totalSec - elapsed);
+            if(self._exportGain && Music.ctx){
+              var gNode = self._exportGain, tNow = Music.ctx.currentTime;
+              gNode.gain.cancelScheduledValues(tNow);
+              gNode.gain.setValueAtTime(Math.max(0.0001, gNode.gain.value), tNow);
+              gNode.gain.linearRampToValueAtTime(0.0001, tNow + remainSec);
+            }
+            Music.fadeOutAndStop(show, remainSec);
+          }
           var pct = document.getElementById('expPct');
           if(pct) pct.textContent = Math.floor(elapsed/totalSec*100) + '%';
           requestAnimationFrame(draw);
         };
         draw();
         rec.onstop = function(){
-          Music.stop();
+          Music.stop(true);
           if(self._uploadSrc){ try{ self._uploadSrc.stop(); }catch(e){} self._uploadSrc = null; }
           if(self.cancelled){
             status.innerHTML = '<div class="error">Recording cancelled. No file was made.</div>';
@@ -1424,7 +1586,7 @@ var Exporter = {
         };
       });
     }).catch(function(e){
-      Music.stop();
+      Music.stop(true);
       if(self._restoreBtn) self._restoreBtn();
       status.innerHTML = '<div class="error">Video export hit a problem: ' + esc(e.message) +
         ' The share link above still works for watching.</div>';
